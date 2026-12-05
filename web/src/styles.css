@@ -1,0 +1,107 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Tokens and shell styles carried over from the final design (v8). */
+
+/* Sorbet, light */
+:root {
+  --base: #FFEFE5; --b1: rgba(255,122,46,.55); --b2: rgba(255,160,122,.55); --b3: rgba(255,92,138,.28);
+  --glass: rgba(255,255,255,.66); --edge: rgba(255,255,255,.8); --hair: rgba(120,60,10,.13);
+  --shadow: 0 12px 40px rgba(150,70,10,.14);
+  --tx: #2E1812; --mu: #6A4236; --ac: #F26B1D; --ac-tx: #9C3904;
+  --gain: #0F6A3C; --loss: #AE2530; --track: rgba(46,24,18,.10);
+  --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+/* Amethyst, dark */
+:root[data-theme='dark'] {
+  --base: #0D0917; --b1: rgba(107,63,224,.50); --b2: rgba(162,63,208,.35); --b3: rgba(43,71,184,.35);
+  --glass: rgba(28,20,46,.52); --edge: rgba(255,255,255,.12); --hair: rgba(255,255,255,.10);
+  --shadow: 0 16px 50px rgba(0,0,0,.45);
+  --tx: #F3EEFB; --mu: #B9AECF; --ac: #C4A3FF; --ac-tx: #C4A3FF;
+  --gain: #6FE3B0; --loss: #FF8A9B; --track: rgba(255,255,255,.10);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0; overflow: hidden; background: var(--base); color: var(--tx);
+  font-family: var(--sans); font-size: 15px; line-height: 1.45;
+}
+body::before {
+  content: ''; position: fixed; inset: -12%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48% 42% at 14% 8%, var(--b1), transparent 70%),
+    radial-gradient(42% 38% at 92% 28%, var(--b2), transparent 70%),
+    radial-gradient(50% 44% at 58% 98%, var(--b3), transparent 70%);
+  animation: drift 48s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate3d(-3%,2%,0) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+button { font-family: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--ac-tx); outline-offset: 2px; }
+
+.glass {
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid var(--edge); border-radius: 24px; box-shadow: var(--shadow), inset 0 1px 0 var(--edge);
+}
+
+.shell {
+  height: 100%; max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.main { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+
+header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.badge {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; border: 1px solid var(--edge);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 22%, transparent), 0 0 20px color-mix(in srgb, var(--ac) 45%, transparent);
+}
+.badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wm img { width: 142px; max-width: 100%; height: auto; display: block; }
+.wm small { display: block; font: 500 9px var(--mono); letter-spacing: .34em; color: var(--mu); margin-top: 2px; }
+.iconbtn {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--edge);
+  background: var(--glass); display: grid; place-items: center; cursor: pointer;
+}
+.iconbtn svg { width: 19px; height: 19px; }
+
+/* The M1a placeholder screens may scroll on very short displays so nothing is cut off. */
+.view { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+.panel { padding: 20px; }
+.panel h1 { font: 400 32px/1.1 var(--serif); margin: 0 0 6px; }
+.sub { margin: 0; color: var(--mu); font-size: 13px; }
+
+.status { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--gain); }
+.dot.wait { background: var(--mu); }
+.dot.bad { background: var(--loss); }
+.btn { font: 600 13px var(--sans); padding: 10px 16px; border-radius: 99px; border: 1px solid var(--hair); background: var(--track); cursor: pointer; }
+
+/* Floating bar on phones, side rail on wide or short-landscape screens */
+.nav { flex: none; align-self: center; width: 100%; max-width: 520px; display: flex; gap: 2px; padding: 5px; border-radius: 99px; }
+.nav button {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 7px 2px; border-radius: 99px; border: 0; background: transparent; color: var(--mu); font: 600 11px var(--sans); cursor: pointer;
+}
+.nav button[aria-selected='true'] { background: var(--track); color: var(--tx); }
+.nav svg { width: 20px; height: 20px; }
+
+@media (min-width: 900px), (orientation: landscape) and (max-height: 540px) {
+  .shell { flex-direction: row; }
+  .nav { order: -1; flex-direction: column; align-self: stretch; width: 80px; border-radius: 26px; padding: 8px 6px; }
+  .nav button { flex: none; padding: 10px 4px; border-radius: 18px; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  header { display: none; }
+  .nav { justify-content: center; gap: 1px; }
+  .nav button { padding: 5px 2px; }
+}
